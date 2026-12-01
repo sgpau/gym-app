@@ -39,13 +39,13 @@ export function makeWorkout(routine: Routine | null, day: Date, workouts: Workou
 }
 
 /**
- * Una serie nueva copia la anterior, que suele ser lo que se repite. Si era un dropset,
- * copia también sus bajadas con el mismo peso y las reps por anotar.
+ * Una serie nueva copia la anterior, que suele ser lo que se repite. Si era un dropset y el ejercicio
+ * sigue marcado como dropset (`withDrops`), copia también sus bajadas con el mismo peso y las reps por anotar.
  */
-export const nextSet = (entry: WorkoutEntry): WorkoutSet => {
+export const nextSet = (entry: WorkoutEntry, withDrops = true): WorkoutSet => {
   const previous = entry.sets.at(-1)
   const set: WorkoutSet = { reps: previous?.reps ?? null, duration: previous?.duration ?? null, weight: previous?.weight ?? null }
-  if (previous?.drops?.length) set.drops = previous.drops.map((d) => ({ reps: null, weight: d.weight }))
+  if (withDrops && previous?.drops?.length) set.drops = previous.drops.map((d) => ({ reps: null, weight: d.weight }))
   return set
 }
 

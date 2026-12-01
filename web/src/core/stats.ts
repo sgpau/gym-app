@@ -21,8 +21,8 @@ export const repsSet = (reps: number, weight = 0, drops?: DropRecord[]): SetReco
   drops?.length ? { kind: 'reps', reps, weight, drops } : { kind: 'reps', reps, weight }
 export const timeSet = (duration: number, weight = 0): SetRecord => ({ kind: 'time', duration, weight })
 
-/** Bajadas de la serie (ninguna si no es un dropset). */
-export const dropsOf = (set: SetRecord): DropRecord[] => (set.kind === 'reps' ? set.drops ?? [] : [])
+/** Bajadas de la serie (ninguna si no es un dropset o no hay serie). */
+export const dropsOf = (set: SetRecord | null | undefined): DropRecord[] => (set?.kind === 'reps' ? set.drops ?? [] : [])
 
 /** Kilos movidos (reps × peso), bajadas incluidas. Las series por tiempo no suman volumen. */
 export function volumeOf(set: SetRecord): number {
