@@ -84,6 +84,9 @@ async function run(name, { colorScheme = 'light', locale = 'es-ES' } = {}) {
   await shot('04a-exercise-dropset')
   await page.locator('.sheet .bar-button.bold:visible', { hasText: /Guardar|Desar/ }).click()
   await page.waitForTimeout(500)
+  if (!(await page.locator('button.row:visible', { hasText: 'Press de banca' }).first().locator('svg[aria-label="Dropset"]').count())) errors.push(`${name}: la lista no marca Press de banca como dropset`)
+  if ((await page.locator('button.row:visible svg[aria-label="Dropset"]').count()) !== 1) errors.push(`${name}: hay más ejercicios marcados como dropset`)
+  await shot('04b-exercises-dropset')
   await page.locator('.tab').nth(1).click()
   await page.waitForTimeout(400)
 

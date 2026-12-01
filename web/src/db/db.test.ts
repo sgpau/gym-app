@@ -184,6 +184,8 @@ describe('base de datos', () => {
     expect(setRecord({ ...set, drops: [{ reps: null, weight: 30 }] }, 'reps')).toEqual({ kind: 'reps', reps: 8, weight: 60 })
     const entry = { exerciseId: 'e', sets: [set] }
     expect(nextSet(entry)).toEqual({ reps: 8, duration: null, weight: 60, drops: [{ reps: null, weight: 45 }, { reps: null, weight: 30 }] })
+    // Si el ejercicio ya no es dropset, la serie nueva sale sin bajadas.
+    expect(nextSet(entry, false)).toEqual({ reps: 8, duration: null, weight: 60 })
     expect(addDrop({ exerciseId: 'e', sets: [{ reps: 8, duration: null, weight: 60 }] }).sets[0].drops).toEqual([{ reps: null, weight: null }])
     expect(addDrop({ exerciseId: 'e', sets: [] }).sets).toEqual([])
   })
