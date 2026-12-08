@@ -548,6 +548,16 @@ function ComparisonCard({ comparison }: { comparison: ExerciseComparison }) {
           )}
         </div>
       )}
+      {comparison.dropsets.length > 0 && (
+        <div className="num" style={{ fontSize: 15, display: 'grid', gap: 4 }}>
+          {comparison.dropsets.map(({ setNumber, set }) => (
+            <div key={setNumber} className="dropset-line" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
+              <ArrowDown width={14} height={14} style={{ flex: 'none', color: 'var(--accent)', alignSelf: 'center' }} />
+              <span>{t('dropsetValue', { n: setNumber, v: formatSet(set, app) })}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${comparison.metrics.length}, 1fr)`, gap: 12 }}>
         {comparison.metrics.map((m) => (
           <div key={m.metric} style={{ display: 'grid', gap: 3, minWidth: 0 }}>

@@ -178,6 +178,7 @@ export const es = {
   firstTime: 'Primera vez',
   record: 'Récord',
   todayValue: 'Hoy: {v}',
+  dropsetValue: 'Dropset, serie {n}: {v}',
 
   // Rutinas
   routines: 'Rutinas',

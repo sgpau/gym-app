@@ -190,6 +190,8 @@ async function run(name, { colorScheme = 'light', locale = 'es-ES' } = {}) {
   await page.locator('.sheet:visible .bar-button.prominent').click()
   await page.waitForTimeout(800)
   await shot('06-summary')
+  const dropsetLine = page.locator('.sheet .dropset-line:visible')
+  if ((await dropsetLine.count()) !== 1 || !/(Dropset, serie|Dropset, sèrie) \d+: .+ → 20 kg × \d+/.test(await dropsetLine.first().innerText())) errors.push(`${name}: el dropset no sale en el resumen`)
   // Copiar entreno: series, reps y pesos al portapapeles (para pegar en Strava)
   await page.locator('.sheet .primary-button:visible', { hasText: /Copiar/ }).click()
   await page.waitForTimeout(200)
