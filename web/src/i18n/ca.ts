@@ -166,6 +166,7 @@ export const ca: Record<keyof typeof es, Entry> = {
   firstTime: 'Primera vegada',
   record: 'Rècord',
   todayValue: 'Avui: {v}',
+  dropsetValue: 'Dropset, sèrie {n}: {v}',
 
   routines: 'Rutines',
   newRoutine: 'Nova rutina',

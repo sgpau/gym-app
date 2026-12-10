@@ -40,6 +40,15 @@ describe('dropsets', () => {
   })
 })
 
+describe('dropsets en la comparación', () => {
+  it('lista las series con bajadas y su número', () => {
+    const d = day(2026, 11, 2)
+    const c = compareExercise(log('press', d, [repsSet(10, 60), repsSet(8, 60, [{ reps: 6, weight: 45 }]), repsSet(8, 60)]), null, null)
+    expect(c.dropsets).toEqual([{ setNumber: 2, set: repsSet(8, 60, [{ reps: 6, weight: 45 }]) }])
+    expect(compareExercise(log('press', d, [repsSet(10, 60)]), null, null).dropsets).toEqual([])
+  })
+})
+
 describe('estadísticas', () => {
   it('resume series por reps', () => {
     const s = summarize([repsSet(8, 60), repsSet(8, 60), repsSet(6, 65)])

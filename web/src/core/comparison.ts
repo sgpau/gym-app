@@ -1,7 +1,7 @@
 // Comparación de un entreno con el anterior (port de GymApp/Core/WorkoutComparison.swift).
 import {
-  availableMetrics, metricValue, summarize,
-  type ExerciseLog, type PersonalBests, type ProgressMetric, type SessionSummary, type TrackingType,
+  availableMetrics, dropsOf, metricValue, summarize,
+  type ExerciseLog, type PersonalBests, type ProgressMetric, type SessionSummary, type SetRecord, type TrackingType,
 } from './stats'
 
 export type Trend = 'up' | 'down' | 'same' | 'new'
@@ -40,6 +40,8 @@ export interface ExerciseComparison {
   current: SessionSummary
   previous: SessionSummary | null
   previousDate: Date | null
+  /** Series de hoy con bajadas, con su número de serie (desde 1). */
+  dropsets: { setNumber: number; set: SetRecord }[]
   metrics: MetricDelta[]
   newRecords: RecordKind[]
 }
@@ -108,6 +110,7 @@ export function compareExercise(log: ExerciseLog, previousLog: ExerciseLog | nul
     current,
     previous,
     previousDate: previousLog?.date ?? null,
+    dropsets: log.sets.flatMap((set, i) => (dropsOf(set).length ? [{ setNumber: i + 1, set }] : [])),
     metrics,
     newRecords: newRecords(current, log.trackingType, best),
   }

@@ -4,7 +4,7 @@ import { MUSCLE_GROUPS, newId, type Exercise, type MuscleGroup } from '../db/mod
 import type { Key } from '../i18n'
 import { db, useApp, useData } from '../state'
 import { useDialogs } from '../ui/dialogs'
-import { CheckCircle, Circle, DumbbellIcon, PlusIcon, SearchIcon, TimerIcon } from '../ui/icons'
+import { ArrowDown, CheckCircle, Circle, DumbbellIcon, PlusIcon, SearchIcon, TimerIcon } from '../ui/icons'
 import { BarButton, Empty, Row, Screen, Section, Segmented, Toggle } from '../ui/kit'
 import { useSheet } from '../ui/nav'
 
@@ -16,6 +16,7 @@ export function ExerciseLabel({ exercise }: { exercise: Exercise }) {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
       {exercise.name}
       {exercise.trackingType === 'time' && <TimerIcon width={15} height={15} className="tertiary" aria-label={t('byTime')} role="img" />}
+      {exercise.dropset && exercise.trackingType === 'reps' && <ArrowDown width={15} height={15} className="tertiary" aria-label={t('dropset')} role="img" />}
     </span>
   )
 }

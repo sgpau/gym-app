@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Delta, ExerciseComparison } from '../core/comparison'
 import { formatDuration, formatMetricValue, formatSet, formatWeight, formatWorkoutText } from '../core/format'
-import type { ProgressMetric } from '../core/stats'
+import { dropsOf, type ProgressMetric } from '../core/stats'
 import { addDrop, makeEntry, makeWorkout, nextSet } from '../db/factory'
 import { lastLog, workoutComparison, workoutLogs, workoutSummary } from '../db/history'
 import type { Exercise, Routine, Workout, WorkoutDrop, WorkoutEntry, WorkoutSet } from '../db/model'
@@ -259,6 +259,7 @@ function EntrySection({ entry, exercise, workout, workouts, handle, onChange, on
               set={set}
               handle={setHandle}
               repsHint={last?.sets[index]?.kind === 'reps' ? last.sets[index].reps : null}
+              dropRepsHints={dropsOf(last?.sets[index]).map((d) => d.reps)}
               timed={exercise.trackingType === 'time'}
               onChange={(s) => setAt(index, s)}
               onDelete={() => onChange({ ...entry, sets: entry.sets.filter((_, i) => i !== index) })}
@@ -268,16 +269,18 @@ function EntrySection({ entry, exercise, workout, workouts, handle, onChange, on
         {exercise.dropset && exercise.trackingType === 'reps' && entry.sets.length > 0 && (
           <Row className="action" leading={<ArrowDown width={18} height={18} />} title={t('addDrop')} onClick={() => onChange(addDrop(entry))} />
         )}
-        <Row className="action" leading={<PlusIcon width={18} height={18} />} title={t('addSet')} onClick={() => onChange({ ...entry, sets: [...entry.sets, nextSet(entry)] })} />
+        <Row className="action" leading={<PlusIcon width={18} height={18} />} title={t('addSet')} onClick={() => onChange({ ...entry, sets: [...entry.sets, nextSet(entry, !!exercise.dropset)] })} />
       </div>
     </section>
   )
 }
 
 /** Contenido de la fila de una serie; la fila (y el asa para arrastrarla) la pone la lista. */
-function SetRow({ number, set, handle, repsHint, timed, onChange, onDelete }: {
+function SetRow({ number, set, handle, repsHint, dropRepsHints, timed, onChange, onDelete }: {
   /** Repeticiones de esta misma serie la última vez, como pista en el campo vacío. */
-  number: number; set: WorkoutSet; handle: ReactNode; repsHint: number | null; timed: boolean; onChange: (s: WorkoutSet) => void; onDelete: () => void
+  number: number; set: WorkoutSet; handle: ReactNode; repsHint: number | null
+  /** Repeticiones de las bajadas de esta serie la última vez, igual que `repsHint`. */
+  dropRepsHints: number[]; timed: boolean; onChange: (s: WorkoutSet) => void; onDelete: () => void
 }) {
   const { t } = useApp()
   return (
@@ -305,6 +308,7 @@ function SetRow({ number, set, handle, repsHint, timed, onChange, onDelete }: {
           key={d}
           label={t('dropNumber', { n: number, d: d + 1 })}
           drop={drop}
+          repsHint={dropRepsHints[d] ?? null}
           onChange={(value) => onChange({ ...set, drops: set.drops!.map((x, i) => (i === d ? value : x)) })}
           onDelete={() => {
             const drops = set.drops!.filter((_, i) => i !== d)
@@ -318,14 +322,14 @@ function SetRow({ number, set, handle, repsHint, timed, onChange, onDelete }: {
 }
 
 /** Bajada de un dropset, debajo de su serie y alineada con ella (sin asa: se mueve con la serie). */
-function DropRow({ label, drop, onChange, onDelete }: { label: string; drop: WorkoutDrop; onChange: (d: WorkoutDrop) => void; onDelete: () => void }) {
+function DropRow({ label, drop, repsHint, onChange, onDelete }: { label: string; drop: WorkoutDrop; repsHint: number | null; onChange: (d: WorkoutDrop) => void; onDelete: () => void }) {
   const { t } = useApp()
   return (
     <div style={{ flexBasis: '100%', display: 'flex', alignItems: 'center', gap: 8 }}>
       <span style={{ width: 44 }} />
       <span className="tertiary" style={{ width: 18, fontWeight: 600 }} aria-hidden>↳</span>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <NumberField label={`${label}, ${t('repsUnit')}`} placeholder="0" value={drop.reps} onChange={(reps) => onChange({ ...drop, reps })} width={56} />
+        <NumberField label={`${label}, ${t('repsUnit')}`} placeholder={repsHint !== null ? String(repsHint) : '0'} value={drop.reps} onChange={(reps) => onChange({ ...drop, reps })} width={56} />
         <span className="unit">{t('repsUnit')}</span>
       </span>
       <span style={{ flex: 1 }} />
@@ -542,6 +546,16 @@ function ComparisonCard({ comparison }: { comparison: ExerciseComparison }) {
           {comparison.previous?.bestSet && comparison.previousDate && (
             <div className="secondary">{shortDay(comparison.previousDate, app.locale)}: {formatSet(comparison.previous.bestSet, app)}</div>
           )}
+        </div>
+      )}
+      {comparison.dropsets.length > 0 && (
+        <div className="num" style={{ fontSize: 15, display: 'grid', gap: 4 }}>
+          {comparison.dropsets.map(({ setNumber, set }) => (
+            <div key={setNumber} className="dropset-line" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
+              <ArrowDown width={14} height={14} style={{ flex: 'none', color: 'var(--accent)', alignSelf: 'center' }} />
+              <span>{t('dropsetValue', { n: setNumber, v: formatSet(set, app) })}</span>
+            </div>
+          ))}
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${comparison.metrics.length}, 1fr)`, gap: 12 }}>
